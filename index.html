@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8">
+  <title>AmazOn-</title>
+  
+
+</head>
+<body>
+<!-- partial:index.partial.html -->
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AmazOn</title>
+<style>
+  :root{--bg:#f5f7fb;--card:#fff;--accent:#ff6a00;--muted:#6b7280}
+  body{font-family:Inter, system-ui, Arial; margin:0; background:var(--bg); color:#111}
+  header{background:#0f1724;color:#fff;padding:1rem 1.25rem;display:flex;align-items:center;justify-content:space-between}
+  header h1{margin:0;font-size:1.25rem}
+  .container{max-width:1100px;margin:1.25rem auto;padding:0 1rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}
+  .product{background:var(--card);border-radius:12px;padding:0.75rem;box-shadow:0 6px 18px rgba(12,15,20,0.06)}
+  .product img{width:100%;height:160px;object-fit:cover;border-radius:8px}
+  .product h3{margin:0.5rem 0 0.25rem;font-size:1rem}
+  .price-row{display:flex;align-items:center;justify-content:space-between;margin-top:0.5rem}
+  .price{font-weight:700;color:var(--accent)}
+  .btn{background:var(--accent);color:#fff;padding:0.5rem 0.75rem;border-radius:8px;border:0;cursor:pointer}
+  .btn.secondary{background:#111827}
+  .rating{font-size:0.85rem;color:var(--muted)}
+  .cart-btn{background:transparent;border:1px solid rgba(255,255,255,0.12);color:#fff;padding:0.4rem 0.6rem;border-radius:8px;cursor:pointer}
+  /* Cart sidebar */
+  .cart-overlay{position:fixed;right:0;top:0;height:100vh;width:360px;background:#fff;box-shadow:-8px 0 40px rgba(2,6,23,0.12);transform:translateX(110%);transition:transform .25s ease;z-index:40;padding:1rem}
+  .cart-overlay.open{transform:translateX(0)}
+  .cart-item{display:flex;gap:0.75rem;align-items:center;padding:0.5rem 0;border-bottom:1px solid #eef2f7}
+  .cart-item img{width:64px;height:64px;border-radius:8px;object-fit:cover}
+  .cart-actions{display:flex;gap:0.5rem;align-items:center;margin-top:0.5rem}
+  .small{font-size:0.85rem;color:var(--muted)}
+  footer.special{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(90deg,#111827,#0b1220);color:#fff;padding:0.8rem 1rem;display:flex;align-items:center;justify-content:space-between;z-index:30}
+  .countdown{font-weight:700;font-size:1.1rem}
+  .offer-btn{background:#06b6d4;padding:0.5rem 0.75rem;border-radius:8px;border:0;color:#04293a;cursor:pointer}
+  /* Modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(2,6,23,0.45);display:none;align-items:center;justify-content:center;z-index:60}
+  .modal-bg.open{display:flex}
+  .modal{background:#fff;padding:1rem;border-radius:12px;max-width:420px;width:100%;box-shadow:0 10px 35px rgba(2,6,23,0.15)}
+  .form-row{display:flex;gap:0.5rem}
+  input[type="text"], input[type="number"], input[type="tel"]{width:100%;padding:0.55rem;border-radius:8px;border:1px solid #e6edf3}
+  label{font-size:0.85rem;color:var(--muted);display:block;margin-bottom:0.2rem}
+  .danger{color:#dc2626;font-weight:700}
+  .note{font-size:0.85rem;color:#374151;margin-top:0.5rem}
+  .close-x{background:transparent;border:0;font-weight:700;cursor:pointer;font-size:1.1rem}
+  /* Responsive */
+  @media (max-width:640px){.cart-overlay{width:100%;}}
+  /* very visible warning */
+  .warning{background:#fff3cd;border-left:4px solid #ffb020;padding:0.6rem;border-radius:6px;color:#7a5a00;margin-bottom:1rem}
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;gap:1rem;align-items:center">
+    <h1>AmazOn <span style="font-size:0.8rem;opacity:0.9"> </span></h1>
+    <divtype class="warning" style="margin:0;padding:0.35rem 0.6rem;border-radius:8px;font-size:0.85rem;">
+  Buscar en AmazOn: <strong> ________________________________________________________________________________________________
+       
+    </div>
+  </div>
+  <div>
+    <button id="openCart" class="cart-btn">🛒 Ver carrito (<span id="cartCount">0</span>)</button>
+  </div>
+</header>
+
+<main class="container">
+  <section>
+    <h2>Ofertas del día</h2>
+    <p class="small">Añade productos al carrito. No desaproveches esta oportunidad! </p>
+    <div class="grid" id="productsGrid"></div>
+  </section>
+
+  <section style="margin-top:1.25rem">
+    <h2>Reseñas (ejemplo)</h2>
+    <div style="display:flex;gap:1rem;margin-top:0.5rem;flex-wrap:wrap">
+      <div style="background:var(--card);padding:0.75rem;border-radius:10px;min-width:240px;box-shadow:0 6px 18px rgba(12,15,20,0.04)">
+        <strong>Carla M.</strong>
+        <div class="rating">⭐️⭐️⭐️⭐️☆</div>
+        <p class="small" style="margin-top:0.4rem">Buen producto. Entrega rápida. Empaque correcto.</p>
+      </div>
+      <div style="background:var(--card);padding:0.75rem;border-radius:10px;min-width:240px;box-shadow:0 6px 18px rgba(12,15,20,0.04)">
+        <strong>Javier L.</strong>
+        <div class="rating">⭐️⭐️⭐️☆☆</div>
+        <p class="small" style="margin-top:0.4rem">Funciona, pero esperaba mejor batería.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Cart sidebar -->
+<aside id="cartSidebar" class="cart-overlay" aria-hidden="true">
+  <div style="display:flex;align-items:center;justify-content:space-between">
+    <h3>Tu carrito</h3>
+    <div><button id="closeCart" class="close-x">✕</button></div>
+  </div>
+  <div id="cartItems" style="margin-top:0.5rem"></div>
+  <div style="margin-top:1rem">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div><strong>Total:</strong></div>
+      <div><strong id="cartTotal">$0.00</strong></div>
+    </div>
+    <div class="cart-actions" style="margin-top:0.75rem">
+      <button id="checkoutBtn" class="btn">Pagar</button>
+      <button id="emptyBtn" class="btn secondary">Vaciar</button>
+    </div>
+  </div>
+</aside>
+
+<!-- Footer special offer -->
+<footer class="special" role="contentinfo">
+  <div>
+    <div style="font-size:0.95rem">Oferta especial: compra todo lo que puedas en <span id="countdown" class="countdown">30</span> segundos por <strong>$500</strong></div>
+    <div class="small">Al activarla, el total del carrito se fija a $500. </div>
+  </div>
+  <div>
+    <button id="activateOffer" class="offer-btn">Activar oferta</button>
+  </div>
+</footer>
+
+<!-- Payment modal -->
+<div id="modalBg" class="modal-bg" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 id="modalTitle">Pago con tarjeta </h3>
+      <button id="closeModal" class="close-x">✕</button>
+    </div>
+
+    <div style="margin-top:0.6rem" class="note">
+      <strong class="danger">ATENCIÓN:</strong> Verifica bien tus datos <em></em>
+    </div>
+
+    <form id="paymentForm" style="margin-top:0.8rem">
+      <label>Nombre en la tarjeta
+        <input id="cardName" type="text" placeholder="Nombre completo"/>
+      </label>
+
+      <label style="margin-top:0.5rem">Número de tarjeta
+        <input id="cardNumber" type="tel" inputmode="numeric" maxlength="19" placeholder="1111 2222 3333 4444"/>
+      </label>
+
+      <div style="display:flex;gap:0.5rem;margin-top:0.5rem">
+        <div style="flex:1">
+          <label>MM/AA
+            <input id="cardExp" type="text" placeholder="08/28" maxlength="5"/>
+          </label>
+        </div>
+        <div style="width:120px">
+          <label>CVV
+            <input id="cardCvv" type="tel" inputmode="numeric" maxlength="4" placeholder="123"/>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-row" style="margin-top:0.7rem;justify-content:flex-end">
+        <button type="button" id="simulatePay" class="btn">Pagar</button>
+      </div>
+
+      <div id="payResult" class="note" style="display:none;margin-top:0.6rem"></div>
+    </form>
+  </div>
+</div>
+
+<script>
+/* Datos de ejemplo */
+const products = [
+  {id:1, title:"Audífonos inalámbricos", price:700, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTkL94qOKRgA7-EJlcS1Ku7BuLg__Ny6M0r8A&s", rating:4},
+  {id:2, title:"Cargador portátil 20000mAh", price:400, img:"data:image/jpeg;base64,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", review:"Carga rápida", rating:5},
+  {id:3, title:"Mouse ergonómico", price:300, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyVgX1qLLnkv_POgLJyQpafzhQjrqnELcVMQ&s", review:"Cómodo y preciso", rating:4},
+  {id:4, title:"Lámpara LED de escritorio", price:250, img:"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcRAboHEn7ogMBfAlKiiKl5oO7NY_fQlO89KYrtyMu51oMPa-41iabu30xFBIVL_PU3JixaVpnXtIuLCOaaRBNIYYi4C04vB6j-I4l5w7lCPNNpimU8DOD3xBC-f-w&usqp=CAc", review:"Iluminación cálida", rating:3},
+  {id:5, title:"Mochila urbana", price:850, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSLa_djFm8ed53QSTaT75cpjL3zYwr70qcjPQ&s", review:"Buena capacidad", rating:4},
+   {id:6, title:"Silla gamer", price:3000, img:"data:image/jpeg;base64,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", review:"Cómoda a la hora del juego", rating:5},
+   {id:7, title:"Capturadora de video 4k", price:1500, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQX4_Fs8UUXuLg8QmMXava_klGhGtji2aAaQQ&s", review:"Fácil de usar", rating:3},
+];
+
+let cart = [];
+let offerActive = false;
+let countdownTimer = null;
+let remaining = 30;
+
+/* Render productos */
+const grid = document.getElementById('productsGrid');
+function renderProducts(){
+  grid.innerHTML = '';
+  products.forEach(p=>{
+    const div = document.createElement('div');
+    div.className = 'product';
+    div.innerHTML = `
+      <img src="${p.img}" alt="${p.title}">
+      <h3>${p.title}</h3>
+      <div class="rating">⭐️ ${'★'.repeat(p.rating)}${'☆'.repeat(5-p.rating)} • ${p.review}</div>
+      <div class="price-row">
+        <div class="price">$${p.price.toFixed(2)}</div>
+        <div>
+          <button class="btn addBtn" data-id="${p.id}">Agregar</button>
+        </div>
+      </div>
+    `;
+    grid.appendChild(div);
+  });
+
+  document.querySelectorAll('.addBtn').forEach(b=>{
+    b.addEventListener('click', e=>{
+      const id = Number(e.currentTarget.dataset.id);
+      addToCart(id);
+    });
+  });
+}
+
+/* Carrito */
+const cartSidebar = document.getElementById('cartSidebar');
+const cartItemsDiv = document.getElementById('cartItems');
+const cartCount = document.getElementById('cartCount');
+const cartTotal = document.getElementById('cartTotal');
+
+document.getElementById('openCart').addEventListener('click', ()=>cartSidebar.classList.add('open'));
+document.getElementById('closeCart').addEventListener('click', ()=>cartSidebar.classList.remove('open'));
+document.getElementById('emptyBtn').addEventListener('click', ()=>{ cart=[]; refreshCart(); });
+
+function addToCart(id){
+  const p = products.find(x=>x.id===id);
+  const found = cart.find(x=>x.id===id);
+  if(found) found.qty++;
+  else cart.push({id:p.id, title:p.title, price:p.price, img:p.img, qty:1});
+  refreshCart();
+}
+
+function removeFromCart(id){
+  cart = cart.filter(x=>x.id!==id);
+  refreshCart();
+}
+
+function changeQty(id, delta){
+  const it = cart.find(x=>x.id===id);
+  if(!it) return;
+  it.qty += delta;
+  if(it.qty < 1) removeFromCart(id);
+  refreshCart();
+}
+
+function refreshCart(){
+  cartItemsDiv.innerHTML = '';
+  let total = 0;
+  cart.forEach(it=>{
+    total += it.price * it.qty;
+    const node = document.createElement('div');
+    node.className = 'cart-item';
+    node.innerHTML = `
+      <img src="${it.img}" alt="${it.title}">
+      <div style="flex:1">
+        <div><strong>${it.title}</strong></div>
+        <div class="small">$${it.price.toFixed(2)} x ${it.qty}</div>
+        <div class="cart-actions">
+          <button class="btn smallBtn" data-id="${it.id}" data-action="minus">-</button>
+          <button class="btn smallBtn" data-id="${it.id}" data-action="plus">+</button>
+          <button class="btn secondary smallBtn" data-id="${it.id}" data-action="remove">Eliminar</button>
+        </div>
+      </div>
+    `;
+    cartItemsDiv.appendChild(node);
+  });
+
+  // Si la oferta está activa, mostrar $500 como total
+  if(offerActive && cart.length > 0){
+    cartTotal.textContent = '$500.00';
+  } else {
+    cartTotal.textContent = '$' + total.toFixed(2);
+  }
+
+  cartCount.textContent = cart.reduce((s,i)=>s+i.qty,0);
+
+  // eventos botones internos
+  document.querySelectorAll('.smallBtn').forEach(b=>{
+    b.addEventListener('click', e=>{
+      const id = Number(e.currentTarget.dataset.id);
+      const action = e.currentTarget.dataset.action;
+      if(action==='minus') changeQty(id, -1);
+      if(action==='plus') changeQty(id, +1);
+      if(action==='remove') removeFromCart(id);
+    });
+  });
+
+  // Si carrito vacío mostrar mensaje
+  if(cart.length===0){
+    cartItemsDiv.innerHTML = '<div class="small" style="padding:1rem 0">Tu carrito está vacío.</div>';
+  }
+}
+
+/* Oferta especial: 30 segundos por $500 */
+const countdownEl = document.getElementById('countdown');
+const activateOfferBtn = document.getElementById('activateOffer');
+activateOfferBtn.addEventListener('click', startOffer);
+
+function startOffer(){
+  if(cart.length === 0){
+    alert('Agrega al menos un producto al carrito para activar la oferta.');
+    return;
+  }
+  if(offerActive){ return; }
+  offerActive = true;
+  remaining = 30;
+  countdownEl.textContent = remaining;
+  activateOfferBtn.disabled = true;
+  // Fijar total a $500 visualmente
+  refreshCart();
+
+  countdownTimer = setInterval(()=>{
+    remaining--;
+    countdownEl.textContent = remaining;
+    if(remaining <= 0){
+      clearInterval(countdownTimer);
+      offerActive = false;
+      activateOfferBtn.disabled = false;
+      refreshCart();
+      alert('La oferta ha terminado.');
+      countdownEl.textContent = '30';
+    }
+  }, 1000);
+}
+
+/* Checkout / pago (simulado) */
+const checkoutBtn = document.getElementById('checkoutBtn');
+const modalBg = document.getElementById('modalBg');
+const closeModal = document.getElementById('closeModal');
+const simulatePay = document.getElementById('simulatePay');
+const payResult = document.getElementById('payResult');
+
+checkoutBtn.addEventListener('click', ()=>{
+  // abrir modal solo si hay productos
+  if(cart.length===0){ alert('Tu carrito está vacío.'); return; }
+  modalBg.classList.add('open');
+});
+
+closeModal.addEventListener('click', ()=>{ modalBg.classList.remove('open'); payResult.style.display='none'; });
+
+simulatePay.addEventListener('click', (e)=>{
+  e.preventDefault();
+  // Validaciones básicas solo en cliente, NO enviar a servidor.
+  const name = document.getElementById('cardName').value.trim();
+  const number = document.getElementById('cardNumber').value.replace(/\s+/g,'');
+  const exp = document.getElementById('cardExp').value.trim();
+  const cvv = document.getElementById('cardCvv').value.trim();
+
+  if(!name || !number || !exp || !cvv){
+    payResult.style.display='block';
+    payResult.textContent = 'Completa todos los campos (esto es una simulación).';
+    return;
+  }
+  // chequeos simples
+  if(!/^\d{13,19}$/.test(number)){
+    payResult.style.display='block';
+    payResult.textContent = 'Número de tarjeta inválido para la simulación.';
+    return;
+  }
+  if(!/^\d{2}\/\d{2}$/.test(exp)){
+    payResult.style.display='block';
+    payResult.textContent = 'Fecha inválida (usa MM/AA).';
+    return;
+  }
+  if(!/^\d{3,4}$/.test(cvv)){
+    payResult.style.display='block';
+    payResult.textContent = 'CVV inválido.';
+    return;
+  }
+
+  // Simulación: calcular total (o $500 si oferta activada)
+  let total = offerActive && cart.length > 0 ? 500.00 : cart.reduce((s,i)=>s+i.price*i.qty,0);
+  // Mostrar resultado simulado
+  payResult.style.display='block';
+  payResult.innerHTML = `Pago simulado de <strong>$${total.toFixed(2)}</strong> procesado con éxito.<br><span class="small">Ningún dato fue enviado a un servidor.</span>`;
+  // limpiar formulario (no guardar datos)
+  document.getElementById('paymentForm').reset();
+  // cerrar oferta si estaba activa
+  if(offerActive){ clearInterval(countdownTimer); offerActive=false; document.getElementById('countdown').textContent='30'; activateOfferBtn.disabled=false; }
+  // vaciar carrito después de "pago"
+  cart = [];
+  refreshCart();
+});
+
+/* Inicialización */
+renderProducts();
+refreshCart();
+
+</script>
+</body>
+</html>
+<!-- partial -->
+  
+</body>
+</html>
